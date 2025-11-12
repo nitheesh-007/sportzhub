@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+{% include 'slider.html' %}
+
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-12">
+      <h4 class="mb-3 text-dark fw-bold">Latest Offers</h4>
+      <hr style="border-color: #d4af37;"> <!-- Elegant gold line -->
+    </div>
+  </div>
+
+  <div class="row">
+    {% for item in products %}
+      <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex align-items-stretch">
+        <div class="card product-card shadow-sm mb-4 w-100">
+          {% if item.product_image %}
+            <img src="{{ item.product_image.url }}" class="card-img-top product-image" alt="{{ item.name }}">
+          {% else %}
+            <img src="{% static 'uploads/default-product.jpg' %}" class="card-img-top product-image" alt="Default Product Image">
+          {% endif %}
+
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title text-dark text-truncate">{{ item.name }}</h5>
+            <p class="card-text mb-3 d-flex justify-content-between align-items-center">
+              <span class="old-price"><s>Rs. {{ item.original_price|stringformat:"d" }}</s></span>
+              <span class="new-price">Rs. {{ item.selling_price|stringformat:"d" }}</span>
+            </p>
+
+            {% if item.category and item.category.name %}
+              <a href="{% url 'product_detail' item.category.name item.name %}" class="btn premium-btn mt-auto">View Details</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <p class="text-center text-muted">No products found in this category.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Premium White Styling -->
+<style>
+body {
+  background-color: #fdfdfd;
+  font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+  color: #333;
+}
+
+h4 {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.old-price {
+  font-size: 0.9rem;
+  color: #a0a0a0;
+}
+
+.new-price {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #2a9d8f;
+}
+
+/* Product Card */
+.product-card {
+  border: 1px solid #eee;
+  border-radius: 12px;
+  background-color: #fff;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+.product-card:hover {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.07);
+  transform: translateY(-4px);
+}
+
+/* Image */
+.product-image {
+  height: 240px;
+  object-fit: contain;
+  background-color: #f9f9f9;
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+/* Title */
+.card-title {
+  font-size: 1rem;
+  color: #222;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Button */
+.premium-btn {
+  background-color: #d4af37;
+  color: #fff;
+  border: none;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+.premium-btn:hover {
+  background-color: #c29f2e;
+  color: #fff;
+}
+
+/* Flex layout fix */
+.card-body {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+</style>
+
+{% endblock content %}

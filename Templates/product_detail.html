@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+  .price-old {
+    font-weight: 600;
+    color: #b02a37;
+    text-decoration: line-through;
+    font-size: 1.1rem;
+  }
+
+  .price-new {
+    font-weight: 700;
+    background-color: #28a745;
+    color: #fff;
+    padding: 0.3rem 0.7rem;
+    border-radius: 0.4rem;
+    font-size: 1.25rem;
+    display: inline-block;
+    margin-left: 10px;
+  }
+
+  .badge-hot {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #dc3545;
+    color: white;
+    padding: 0.25rem 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 0.4rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    z-index: 10;
+    box-shadow: 0 0 5px rgba(220, 53, 69, 0.7);
+  }
+
+  .pic-box {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+  }
+
+  .quantity-selector {
+    max-width: 160px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .quantity-selector button {
+    background-color: #198754;
+    border: none;
+    color: white;
+    padding: 0.4rem 0.8rem;
+    font-size: 1.25rem;
+    border-radius: 0.4rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  .quantity-selector button:hover {
+    background-color: #157347;
+  }
+
+  #txtQty {
+    width: 50px;
+    text-align: center;
+    font-size: 1.1rem;
+    padding: 0.35rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.4rem;
+  }
+
+  .btn-group-actions {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .btn-primary, .btn-danger, .btn-warning {
+    min-width: 130px;
+  }
+
+  .btn-primary i, .btn-danger i, .btn-warning i {
+    margin-right: 6px;
+  }
+
+  @media (max-width: 576px) {
+    .quantity-selector {
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .btn-group-actions {
+      justify-content: center;
+    }
+  }
+</style>
+
+<section class="text-dark py-5" style="
+  background: url('https://img.freepik.com/premium-vector/abstract-luxury-white-gold-shapes-background_249611-6380.jpg?w=2000') no-repeat center center;
+  background-size: cover;
+  background-attachment: fixed;
+  min-height: 600px;
+">
+  <div style="background-color: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 12px;">
+    <div class="container">
+      <div class="row">
+        <div class="col-12 mb-4">
+          <h4 class="mb-2 text-primary fw-bold">{{ product.name }}</h4>
+          <hr class="border-primary" style="width: 60px; border-width: 3px;">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+              <li class="breadcrumb-item"><a href="{% url 'collections' %}">Collections</a></li>
+              <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+            </ol>
+          </nav>
+        </div>
+
+        <div class="col-md-5 pic-box mb-4">
+          {% if product.trending %}
+            <div class="badge-hot" title="Trending Product">HOT</div>
+          {% endif %}
+          {% if product.product_image %}
+            <img src="{{ product.product_image.url }}" alt="{{ product.name }}" class="img-fluid rounded">
+          {% else %}
+            <img src="/static/images/default-product.jpg" alt="No image available" class="img-fluid rounded">
+          {% endif %}
+        </div>
+
+        <div class="col-md-7">
+          <h5 class="text-success text-uppercase fw-semibold mb-1">{{ product.name }}</h5>
+          <p class="text-muted fst-italic mb-2">By {{ product.vendor }}</p>
+          <p class="mb-4">{{ product.description }}</p>
+          <div>
+            <span class="price-old">Rs. {{ product.original_price }}</span>
+            <span class="price-new">Rs. {{ product.selling_price }}</span>
+          </div>
+
+          <div class="mt-4">
+            {% if product.quantity > 0 %}
+              <input type="hidden" id="pid" value="{{ product.id }}">
+              <form style="display:none;">{% csrf_token %}</form>
+
+              <div class="quantity-selector my-3">
+                <button type="button" id="btnMinus" title="Decrease quantity"><i class="fa fa-minus"></i></button>
+                <input type="text" id="txtQty" name="qty" value="1" aria-label="Quantity" />
+                <button type="button" id="btnplus" title="Increase quantity"><i class="fa fa-plus"></i></button>
+              </div>
+
+              <div class="btn-group-actions">
+                <button class="btn btn-primary" id="btncart" title="Add to Cart">
+                  <i class="fa fa-shopping-cart"></i> Add to Cart
+                </button>
+                <button class="btn btn-danger" id="btnFav" title="Add to Favorites">
+                  <i class="fa fa-heart"></i> Favorite
+                </button>
+                <button class="btn btn-warning text-white" id="btnBuyNow" title="Buy Now">
+                  <i class="fa fa-bolt"></i> Buy Now
+                </button>
+              </div>
+            {% else %}
+              <button class="btn btn-secondary" disabled><i class="fa fa-ban"></i> Out of Stock</button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const btnplus = document.getElementById("btnplus");
+  const btnMinus = document.getElementById("btnMinus");
+  const txtQty = document.getElementById("txtQty");
+  const pid = document.getElementById("pid");
+  const btncart = document.getElementById("btncart");
+  const btnFav = document.getElementById("btnFav");
+  const btnBuyNow = document.getElementById("btnBuyNow");
+  const csrfToken = document.querySelector('[name="csrfmiddlewaretoken"]').value;
+
+  btnplus.addEventListener("click", () => {
+    let qty = parseInt(txtQty.value) || 1;
+    if (qty < 10) txtQty.value = qty + 1;
+  });
+
+  btnMinus.addEventListener("click", () => {
+    let qty = parseInt(txtQty.value) || 1;
+    if (qty > 1) txtQty.value = qty - 1;
+  });
+
+  btncart.addEventListener("click", () => {
+    let qty = parseInt(txtQty.value) || 1;
+    if (qty > 0) {
+      fetch("/cart/add/", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Accept": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+          "X-CSRFToken": csrfToken,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ product_qty: qty, pid: pid.value }),
+      })
+        .then(res => res.json())
+        .then(data => alert(data.status))
+        .catch(err => alert("Error: " + err));
+    } else {
+      alert("Please enter a valid quantity.");
+    }
+  });
+
+  btnFav.addEventListener("click", () => {
+    fetch("/fav/", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Accept": "application/json",
+        "X-Requested-With": "XMLHttpRequest",
+        "X-CSRFToken": csrfToken,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ pid: pid.value }),
+    })
+      .then(res => res.json())
+      .then(data => alert(data.status))
+      .catch(err => alert("Error: " + err));
+  });
+
+  btnBuyNow.addEventListener("click", () => {
+    let qty = parseInt(txtQty.value) || 1;
+    if (qty > 0) {
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = "/checkout/";
+
+      const csrfInput = document.createElement("input");
+      csrfInput.type = "hidden";
+      csrfInput.name = "csrfmiddlewaretoken";
+      csrfInput.value = csrfToken;
+      form.appendChild(csrfInput);
+
+      const pidInput = document.createElement("input");
+      pidInput.type = "hidden";
+      pidInput.name = "pid";
+      pidInput.value = pid.value;
+      form.appendChild(pidInput);
+
+      const qtyInput = document.createElement("input");
+      qtyInput.type = "hidden";
+      qtyInput.name = "qty";
+      qtyInput.value = qty;
+      form.appendChild(qtyInput);
+
+      document.body.appendChild(form);
+      form.submit();
+    } else {
+      alert("Please enter a valid quantity.");
+    }
+  });
+});
+</script>
+{% endblock %}

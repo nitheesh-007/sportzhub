@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="login-wrapper">
+  <div class="login-box animate__animated animate__fadeInUp">
+    <h2>Welcome Back</h2>
+    <p class="text-center text-muted mb-4">Login to your SportzHub account</p>
+
+    <form method="post" action="">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="username" class="form-label">Username</label>
+        <input type="text" id="username" name="username" class="form-control" placeholder="e.g. sportzfan123" required>
+      </div>
+
+      <div class="mb-4">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
+      </div>
+
+      <button type="submit" class="btn btn-sportzhub w-100">Login</button>
+    </form>
+
+    <div class="register-link">
+      New to SportzHub? <a href="{% url 'signup' %}">Create an account</a>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Styles -->
+<style>
+  body {
+    background: linear-gradient(to bottom right, #fffdf4, #e6e0c7);
+    font-family: 'Lato', sans-serif;
+  }
+
+  .login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .login-box {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 40px 30px;
+    width: 100%;
+    max-width: 420px;
+    color: #333;
+    box-shadow: 0 10px 30px rgba(212, 175, 55, 0.2);
+  }
+
+  .login-box h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2rem;
+    text-align: center;
+    color: #d4af37;
+    margin-bottom: 10px;
+  }
+
+  .form-label {
+    font-weight: 600;
+    color: #444;
+  }
+
+  .form-control {
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    color: #333;
+    transition: all 0.3s ease-in-out;
+  }
+
+  .form-control:focus {
+    border-color: #d4af37;
+    box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
+  }
+
+  .btn-sportzhub {
+    background: linear-gradient(to right, #00ff88, #d4af37);
+    color: #000;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    transition: 0.3s ease-in-out;
+    box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+  }
+
+  .btn-sportzhub:hover {
+    background: linear-gradient(to right, #00cc6f, #bfa12f);
+    color: #000;
+  }
+
+  .register-link {
+    font-size: 0.9rem;
+    text-align: center;
+    margin-top: 25px;
+    color: #555;
+  }
+
+  .register-link a {
+    color: #d4af37;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .register-link a:hover {
+    text-decoration: underline;
+  }
+</style>
+{% endblock content %}

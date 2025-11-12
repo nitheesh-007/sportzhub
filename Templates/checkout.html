@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  .checkout-background {
+    min-height: 100vh;
+    background: linear-gradient(to right, rgba(0,0,0,0.7), rgba(0,0,0,0.4)), 
+      url('https://images.unsplash.com/photo-1607083206692-0384fef55d9d?auto=format&fit=crop&w=1400&q=80');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .checkout-card {
+    max-width: 450px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    padding: 30px;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  .checkout-card h4 {
+    font-weight: bold;
+    font-size: 1.7rem;
+    text-align: center;
+    margin-bottom: 25px;
+    color: #ffc107;
+  }
+
+  .table td, .table th {
+    font-size: 1rem;
+    color: #fff;
+    padding: 8px 0;
+    vertical-align: middle;
+  }
+
+  .table th {
+    font-weight: 600;
+    width: 50%;
+  }
+
+  .table td i {
+    margin-right: 6px;
+    color: #ffc107;
+  }
+
+  .btn-confirm {
+    background-color: #28a745;
+    border: none;
+    font-size: 1.1rem;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    color: #fff;
+    width: 100%;
+    transition: background 0.3s ease;
+  }
+
+  .btn-confirm:hover {
+    background-color: #218838;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 576px) {
+    .checkout-card {
+      padding: 20px;
+    }
+
+    .checkout-card h4 {
+      font-size: 1.4rem;
+    }
+
+    .table td, .table th {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+
+<div class="checkout-background">
+  <div class="checkout-card">
+    <h4><i class="fas fa-file-invoice-dollar"></i> Checkout Summary</h4>
+
+    <table class="table table-borderless">
+      <tbody>
+        <tr>
+          <th><i class="fas fa-box"></i> Product:</th>
+          <td>{{ item.product_name }}</td>
+        </tr>
+        <tr>
+          <th><i class="fas fa-sort-numeric-up"></i> Quantity:</th>
+          <td>{{ item.quantity }}</td>
+        </tr>
+        <tr>
+          <th><i class="fas fa-tag"></i> Price per item:</th>
+          <td>Rs. {{ item.price }}</td>
+        </tr>
+        <tr class="border-top">
+          <th><i class="fas fa-wallet"></i> Total:</th>
+          <td><strong>Rs. {{ item.total }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <form method="post" action="{% url 'place_order' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn-confirm mt-4 animate__animated animate__pulse animate__infinite">
+        <i class="fas fa-check-circle me-2"></i> Confirm and Pay
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Animate.css CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+<!-- FontAwesome CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+{% endblock %}
